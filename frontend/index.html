@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScan - AI Grocery Sustainability Analyzer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --secondary: #3CB371;
+            --accent: #FF6B6B;
+            --dark: #2C3E50;
+            --light: #F8F9FA;
+            --gray: #6C757D;
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+            --info: #17A2B8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+        }
+        
+        nav ul li a:hover, nav ul li a.active {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-info {
+            background-color: var(--info);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero {
+            padding: 4rem 2rem;
+            text-align: center;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%232E8B57" opacity="0.1"/><path d="M0 0L100 100" stroke="%232E8B57" stroke-width="1" opacity="0.2"/><path d="M100 0L0 100" stroke="%232E8B57" stroke-width="1" opacity="0.2"/></svg>');
+            background-size: cover;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: #555;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .scanner-container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin: 2rem 0;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--secondary);
+            border-radius: 10px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(46, 139, 87, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .scan-options {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .eco-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0% 82%, var(--light) 82% 100%);
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .product-details {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .product-image {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .impact-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .metric {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .suggestions {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+        
+        .alternatives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .alternative-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .alternative-card img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .dashboard-card h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .dashboard-card h3 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+        
+        .chart-container {
+            height: 200px;
+            background: var(--light);
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            gap: 0.5rem;
+        }
+        
+        .chart-bar {
+            background: var(--primary);
+            border-radius: 4px 4px 0 0;
+            flex: 1;
+            position: relative;
+        }
+        
+        .chart-bar span {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+        
+        .badges {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .badge {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .badge i {
+            margin-right: 5px;
+        }
+        
+        .voice-assistant {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 99;
+            transition: all 0.3s ease;
+        }
+        
+        .voice-assistant:hover {
+            transform: scale(1.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    max-width: 400px;
+    width: 90%;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+/* Form Styles */
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+.mb-3 {
+    margin-bottom: 1rem;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-3 {
+    margin-top: 1rem;
+}
+
+/* Notification Styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 5px;
+    color: white;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.notification.success {
+    background-color: var(--success);
+    opacity: 1;
+}
+
+.notification.error {
+    background-color: var(--danger);
+    opacity: 1;
+}
+
+.w-100 {
+    width: 100%;
+}
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            text-align: left;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        .footer-bottom {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .download-btn {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.download-btn:hover {
+    background-color: #45a049;
+}
+        @media (max-width: 768px) {
+            .product-details {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .scan-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon">🌱</span>
+            Grocery Sustainability Analyzer
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="nav-link active" data-section="home">Home</a></li>
+                <li><a href="#" class="nav-link" data-section="scanner">Analyzer</a></li>
+                <li><a href="#" class="nav-link" data-section="dashboard">Dashboard</a></li>
+                <li><a href="#" class="nav-link" data-section="reports">Reports</a></li>
+                <li><a href="#" class="nav-link" data-section="about">About</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons">
+            <button class="btn btn-outline"><i class="fas fa-user"></i> Login</button>
+            <button class="btn btn-primary"><i class="fas fa-user-plus"></i> Sign Up</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <h1>Shop Smarter, Live Greener</h1>
+                <p>AI-Powered Grocery Sustainability Analysis uses advanced AI to analyze your grocery items and provide sustainability insights, carbon footprint estimates, and eco-friendly alternatives.</p>
+                <button class="btn btn-primary" id="getStartedBtn"><i class="fas fa-play"></i> Get Started</button>
+            </div>
+
+            <h2>Why Choose EcoScan?</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-camera"></i></div>
+                    <h3>Image & Barcode Scanning</h3>
+                    <p>Simply take a picture or scan barcode to analyze any grocery product</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+                    <h3>AI-Powered Eco-Score</h3>
+                    <p>Get instant sustainability ratings for your groceries</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-fire"></i></div>
+                    <h3>Carbon Footprint Analysis</h3>
+                    <p>Understand the environmental impact of your purchases</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-recycle"></i></div>
+                    <h3>Recyclability Check</h3>
+                    <p>Learn how to properly dispose of product packaging</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shopping-bag"></i></div>
+                    <h3>Alternative Suggestions</h3>
+                    <p>Discover more sustainable alternatives to your usual products</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Personalized Dashboard</h3>
+                    <p>Track your eco-impact over time and set sustainability goals</p>
+                </div>
+            </div>
+
+            <div class="scanner-container">
+                <h2>Try Our Demo Scanner</h2>
+                <p>Upload an image of a grocery product to see our AI in action</p>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <p>Click to upload an image or drag and drop</p>
+                    <p class="small">Supported formats: JPG, PNG, WEBP</p>
+                    <input type="file" id="fileInput" style="display: none;" accept="image/*">
+                </div>
+                
+                <div class="scan-options">
+                    <button class="btn btn-info"><i class="fas fa-barcode"></i> Scan Barcode</button>
+                    <button class="btn btn-info"><i class="fas fa-qrcode"></i> Scan QR Code</button>
+                    <button class="btn btn-info"><i class="fas fa-microphone"></i> Voice Search</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scanner Section -->
+        <section id="scanner" class="section">
+            <h2><i class="fas fa-camera"></i> Product Analyzer</h2>
+            <p>Scan or upload an image of your grocery product to analyze its sustainability</p>
+            
+            <div class="scanner-container">
+                <div class="upload-area" id="scannerUploadArea">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <p>Click to upload an image or drag and drop</p>
+                    <p class="small">Supported formats: JPG, PNG, WEBP</p>
+                    <input type="file" id="scannerFileInput" style="display: none;" accept="image/*">
+                </div>
+                
+                <div class="scan-options">
+                    <button class="btn btn-info"><i class="fas fa-barcode"></i> Scan Barcode</button>
+                    <button class="btn btn-info"><i class="fas fa-qrcode"></i> Scan QR Code</button>
+                    <button class="btn btn-info"><i class="fas fa-microphone"></i> Voice Search</button>
+                    <button class="btn btn-success" id="analyzeBtn"><i class="fas fa-search"></i> Analyze Now</button>
+                </div>
+                
+                <div class="result-container" id="scannerResultContainer">
+                    <h3>Analysis Results</h3>
+                    <div class="eco-score">
+                        <div class="score-circle" id="scoreCircle">82</div>
+                        Eco-Score: <span id="ecoScoreValue">82</span>/100 🌿
+                    </div>
+                    
+                    <div class="product-details">
+                        <img src="" alt="Product" class="product-image" id="scannerProductImage">
+                        <div>
+                            <h4 id="scannerProductName">Product Name</h4>
+                            <p id="scannerProductDescription">Product description will appear here after analysis.</p>
+                            
+                            <div class="impact-metrics">
+                                <div class="metric">
+                                    <div class="metric-value" id="carbonValue">0.0 kg</div>
+                                    <div class="metric-label">CO2 Emissions</div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-value" id="waterValue">0 L</div>
+                                    <div class="metric-label">Water Usage</div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-value" id="recycleValue">0%</div>
+                                    <div class="metric-label">Recyclable</div>
+                                </div>
+                                <div class="metric">
+                                    <div class="metric-value" id="impactValue">-</div>
+                                    <div class="metric-label">Environmental Impact</div>
+                                </div>
+                            </div>
+                            
+                            <div class="suggestions">
+                                <h4><i class="fas fa-recycle"></i> Packaging Recyclability</h4>
+                                <p id="recyclabilityInfo">Recyclability information will appear here after analysis.</p>
+                            </div>
+                            
+                            <div class="suggestions">
+                                <h4><i class="fas fa-lightbulb"></i> Eco-Friendly Alternatives</h4>
+                                <p>Consider these lower-impact options:</p>
+                                <div class="alternatives-grid" id="alternativesContainer">
+                                    <!-- Alternatives will be added here dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section">
+            <h2><i class="fas fa-chart-pie"></i> Sustainability Dashboard</h2>
+            <p>Track your environmental impact and sustainability progress over time</p>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-leaf"></i> Overall Eco-Score</h3>
+                    <div class="eco-score">76/100</div>
+                    <p>Your sustainability rating has improved by 12% compared to last month</p>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-fire"></i> Carbon Footprint</h3>
+                    <p>Total CO2 saved this month: <strong>24 kg</strong></p>
+                    <div class="chart-container">
+                        <div class="chart-bar" style="height: 70%;"><span>Mon</span></div>
+                        <div class="chart-bar" style="height: 50%;"><span>Tue</span></div>
+                        <div class="chart-bar" style="height: 80%;"><span>Wed</span></div>
+                        <div class="chart-bar" style="height: 60%;"><span>Thu</span></div>
+                        <div class="chart-bar" style="height: 90%;"><span>Fri</span></div>
+                        <div class="chart-bar" style="height: 75%;"><span>Sat</span></div>
+                        <div class="chart-bar" style="height: 65%;"><span>Sun</span></div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-trophy"></i> Achievements</h3>
+                    <p>You've earned 5 sustainability badges this month!</p>
+                    <div class="badges">
+                        <div class="badge"><i class="fas fa-recycle"></i> Recycling Hero</div>
+                        <div class="badge"><i class="fas fa-leaf"></i> Low Carbon Footprint</div>
+                        <div class="badge"><i class="fas fa-seedling"></i> Organic Advocate</div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-shopping-bag"></i> Shopping Habits</h3>
+                    <p>You've made 23 sustainable purchases this month</p>
+                    <div class="chart-container">
+                        <div class="chart-bar" style="height: 80%; background: var(--success);"><span>Eco</span></div>
+                        <div class="chart-bar" style="height: 40%; background: var(--warning);"><span>Moderate</span></div>
+                        <div class="chart-bar" style="height: 20%; background: var(--danger);"><span>Non-Eco</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scanner-container">
+                <h3><i class="fas fa-history"></i> Recent Scans</h3>
+                <p>Your most recently analyzed products</p>
+                <div class="alternatives-grid">
+                    <div class="alternative-card">
+                        <img src="https://via.placeholder.com/150?text=Product+1" alt="Product">
+                        <h5>Organic Apples</h5>
+                        <p>Eco-Score: 85/100</p>
+                    </div>
+                    <div class="alternative-card">
+                        <img src="https://via.placeholder.com/150?text=Product+2" alt="Product">
+                        <h5>Recycled Paper</h5>
+                        <p>Eco-Score: 92/100</p>
+                    </div>
+                    <div class="alternative-card">
+                        <img src="https://via.placeholder.com/150?text=Product+3" alt="Product">
+                        <h5>Plastic Bottle</h5>
+                        <p>Eco-Score: 45/100</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <h2><i class="fas fa-file-alt"></i> Personalized Eco-Reports</h2>
+            <p>Detailed analysis of your sustainability journey and impact</p>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-calendar"></i> Weekly Report</h3>
+                    <p>Your sustainability performance this week</p>
+                    <div class="chart-container">
+                        <div class="chart-bar" style="height: 65%;"><span>Mon</span></div>
+                        <div class="chart-bar" style="height: 80%;"><span>Tue</span></div>
+                        <div class="chart-bar" style="height: 70%;"><span>Wed</span></div>
+                        <div class="chart-bar" style="height: 90%;"><span>Thu</span></div>
+                        <div class="chart-bar" style="height: 85%;"><span>Fri</span></div>
+                    </div>
+                    <button class="btn btn-info" style="width: 100%; margin-top: 1rem;"><i class="fas fa-download"></i> Download PDF</button>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-calendar-alt"></i> Monthly Report</h3>
+                    <p>Your sustainability trends over the past month</p>
+                    <div class="chart-container">
+                        <div class="chart-bar" style="height: 60%;"><span>W1</span></div>
+                        <div class="chart-bar" style="height: 70%;"><span>W2</span></div>
+                        <div class="chart-bar" style="height: 75%;"><span>W3</span></div>
+                        <div class="chart-bar" style="height: 85%;"><span>W4</span></div>
+                    </div>
+                    <button class="btn btn-info" style="width: 100%; margin-top: 1rem;"><i class="fas fa-download"></i> Download PDF</button>
+                </div>
+            </div>
+            
+            <div class="scanner-container">
+                <h3><i class="fas fa-award"></i> Impact Summary</h3>
+                <p>Your positive environmental impact so far</p>
+                
+                <div class="impact-metrics">
+                    <div class="metric">
+                        <div class="metric-value">128 kg</div>
+                        <div class="metric-label">CO2 Reduced</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">42</div>
+                        <div class="metric-label">Plastic Items Avoided</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">18,500 L</div>
+                        <div class="metric-label">Water Saved</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">56</div>
+                        <div class="metric-label">Sustainable Purchases</div>
+                    </div>
+                </div>
+                
+                <div class="suggestions">
+                    <h4><i class="fas fa-bullseye"></i> Recommendations for Improvement</h4>
+                    <ul>
+                        <li>Choose local produce to reduce transportation emissions</li>
+                        <li>Look for products with minimal packaging</li>
+                        <li>Select plant-based alternatives when possible</li>
+                        <li>Choose products with recyclable or compostable packaging</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <h2><i class="fas fa-info-circle"></i> About EcoScan</h2>
+            <p>Learn about our mission and technology</p>
+            
+            <div class="scanner-container">
+                <h3>Our Mission</h3>
+                <p>AI-Powered Grocery Sustainability Analysis was founded with a simple goal: to make sustainable shopping accessible to everyone. We believe that by providing transparent information about the environmental impact of grocery products, we can empower consumers to make better choices for our planet.</p>
+                
+                <h3>How It Works</h3>
+                <p>Our advanced AI technology analyzes products using computer vision to identify items and assess their environmental impact. We consider factors such as:</p>
+                <ul>
+                    <li>Carbon footprint from production and transportation</li>
+                    <li>Water usage during cultivation/manufacturing</li>
+                    <li>Packaging materials and recyclability</li>
+                    <li> Farming and production methods</li>
+                    <li>Distance traveled from source to store</li>
+                </ul>
+                
+                <h3>Our Technology</h3>
+                <p>EcoScan utilizes cutting-edge technologies including:</p>
+                <div class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                        <h3>AI & Machine Learning</h3>
+                        <p>Advanced neural networks for product recognition and analysis</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-database"></i></div>
+                        <h3>Big Data Analytics</h3>
+                        <p>Comprehensive environmental impact databases</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-link"></i></div>
+                        <h3>Blockchain</h3>
+                        <p>Transparent supply chain tracking and verification</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="voice-assistant">
+        <i class="fas fa-microphone"></i>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>EcoScan</h3>
+                <p>Making sustainable shopping simple and accessible for everyone.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Product Analyzer</a></li>
+                    <li><a href="#">Dashboard</a></li>
+                    <li><a href="#">Eco-Reports</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-envelope"></i> support@ecoscan.com</p>
+                <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 EcoScan. All rights reserved.</p>
+        </div>
+        <!-- Login Modal -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Login to EcoScan</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+        <form id="loginForm">
+            <div class="mb-3">
+                <label for="loginEmail" class="form-label">Email</label>
+                <input type="email" class="form-control" id="loginEmail" required>
+            </div>
+            <div class="mb-3">
+                <label for="loginPassword" class="form-label">Password</label>
+                <input type="password" class="form-control" id="loginPassword" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+        <p class="text-center mt-3">
+            Don't have an account? <a href="#" id="showSignup">Sign up</a>
+        </p>
+    </div>
+</div>
+
+<!-- Signup Modal -->
+<div id="signupModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Create an Account</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+        <form id="signupForm">
+            <div class="mb-3">
+                <label for="signupName" class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="signupName" required>
+            </div>
+            <div class="mb-3">
+                <label for="signupEmail" class="form-label">Email</label>
+                <input type="email" class="form-control" id="signupEmail" required>
+            </div>
+            <div class="mb-3">
+                <label for="signupPassword" class="form-label">Password</label>
+                <input type="password" class="form-control" id="signupPassword" required>
+            </div>
+            <div class="mb-3">
+                <label for="signupConfirmPassword" class="form-label">Confirm Password</label>
+                <input type="password" class="form-control" id="signupConfirmPassword" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+        </form>
+        <p class="text-center mt-3">
+            Already have an account? <a href="#" id="showLogin">Login</a>
+        </p>
+    </div>
+</div>
+    </footer>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('data-section');
+                
+                // Update active nav link
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding section
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // Get Started button
+        document.getElementById('getStartedBtn').addEventListener('click', function() {
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-section="scanner"]').classList.add('active');
+            
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('scanner').classList.add('active');
+        });
+
+        // File upload functionality
+        const setupFileUpload = (uploadAreaId, fileInputId, resultContainerId) => {
+            const uploadArea = document.getElementById(uploadAreaId);
+            const fileInput = document.getElementById(fileInputId);
+            const resultContainer = document.getElementById(resultContainerId);
+            
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(event) {
+                        // For demo purposes, we'll just show the result container
+                        resultContainer.style.display = 'block';
+                    }
+                    
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+            
+            // Allow drag and drop
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(46, 139, 87, 0.1)';
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.style.backgroundColor = '';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+                
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    fileInput.files = e.dataTransfer.files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        };
+
+        // Setup file upload for both sections
+        setupFileUpload('uploadArea', 'fileInput', 'scannerResultContainer');
+        setupFileUpload('scannerUploadArea', 'scannerFileInput', 'scannerResultContainer');
+
+        // Analyze button functionality
+        document.getElementById('analyzeBtn').addEventListener('click', function() {
+            const fileInput = document.getElementById('scannerFileInput');
+            const resultContainer = document.getElementById('scannerResultContainer');
+            
+            if (fileInput.files && fileInput.files[0]) {
+                // Show loading state
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                this.disabled = true;
+                
+                // Simulate AI analysis
+                setTimeout(() => {
+                    // Reset button
+                    this.innerHTML = '<i class="fas fa-search"></i> Analyze Now';
+                    this.disabled = false;
+                    
+                    // Show results
+                    resultContainer.style.display = 'block';
+                    
+                    // Display uploaded image
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('scannerProductImage').src = e.target.result;
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                    
+                    // Generate random product analysis (simulated AI)
+                    simulateProductAnalysis();
+                }, 2000);
+            } else {
+                alert('Please upload an image first');
+            }
+        });
+        // Auth functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Get auth buttons
+    const loginBtn = document.querySelector('.auth-buttons .btn-outline');
+    const signupBtn = document.querySelector('.auth-buttons .btn-primary');
+    
+    // Add IDs to buttons for easier selection
+    loginBtn.id = 'loginBtn';
+    signupBtn.id = 'signupBtn';
+    
+    // Add click event listeners
+    document.getElementById('loginBtn').addEventListener('click', showLoginModal);
+    document.getElementById('signupBtn').addEventListener('click', showSignupModal);
+    
+    // Close modal buttons
+    document.querySelectorAll('.close-modal').forEach(button => {
+        button.addEventListener('click', closeModals);
+    });
+    
+    // Switch between login and signup modals
+    document.getElementById('showSignup').addEventListener('click', function(e) {
+        e.preventDefault();
+        closeModals();
+        showSignupModal();
+    });
+    
+    document.getElementById('showLogin').addEventListener('click', function(e) {
+        e.preventDefault();
+        closeModals();
+        showLoginModal();
+    });
+    
+    // Form submissions
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    document.getElementById('signupForm').addEventListener('submit', handleSignup);
+    
+    // Close modal when clicking outside
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModals();
+            }
+        });
+    });
+});
+
+// Show login modal
+function showLoginModal() {
+    document.getElementById('loginModal').style.display = 'flex';
+}
+
+// Show signup modal
+function showSignupModal() {
+    document.getElementById('signupModal').style.display = 'flex';
+}
+
+// Close all modals
+function closeModals() {
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.style.display = 'none';
+    });
+}
+
+// Handle login form submission
+function handleLogin(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    // Simple validation
+    if (!email || !password) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+    }
+    
+    // Simulate API call (replace with actual API call)
+    simulateAuthRequest('login', { email, password })
+        .then(user => {
+            showNotification('Login successful!', 'success');
+            closeModals();
+            updateUIForLoggedInUser(user);
+        })
+        .catch(error => {
+            showNotification(error.message, 'error');
+        });
+}
+
+// Handle signup form submission
+function handleSignup(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('signupName').value;
+    const email = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+    const confirmPassword = document.getElementById('signupConfirmPassword').value;
+    
+    // Validation
+    if (!name || !email || !password || !confirmPassword) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        showNotification('Passwords do not match', 'error');
+        return;
+    }
+    
+    if (password.length < 6) {
+        showNotification('Password must be at least 6 characters', 'error');
+        return;
+    }
+    
+    // Simulate API call (replace with actual API call)
+    simulateAuthRequest('signup', { name, email, password })
+        .then(user => {
+            showNotification('Account created successfully!', 'success');
+            closeModals();
+            updateUIForLoggedInUser(user);
+        })
+        .catch(error => {
+            showNotification(error.message, 'error');
+        });
+}
+
+// Simulate authentication request (replace with actual API calls)
+function simulateAuthRequest(action, data) {
+    return new Promise((resolve, reject) => {
+        // Simulate network delay
+        setTimeout(() => {
+            if (action === 'login') {
+                // Simulate login validation
+                if (data.email === 'demo@ecoscan.com' && data.password === 'password') {
+                    resolve({
+                        name: 'Demo User',
+                        email: data.email,
+                        token: 'simulated-jwt-token'
+                    });
+                } else {
+                    reject(new Error('Invalid email or password'));
+                }
+            } else if (action === 'signup') {
+                // Simulate successful signup
+                resolve({
+                    name: data.name,
+                    email: data.email,
+                    token: 'simulated-jwt-token'
+                });
+            }
+        }, 1000);
+    });
+}
+
+// Update UI after login
+function updateUIForLoggedInUser(user) {
+    const authButtons = document.querySelector('.auth-buttons');
+    authButtons.innerHTML = `
+        <span class="user-welcome">Welcome, ${user.name}</span>
+        <button class="btn btn-outline" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    `;
+    
+    // Add logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+}
+
+// Logout function
+function logout() {
+    // Clear user data (in a real app, you'd also clear tokens from storage)
+    const authButtons = document.querySelector('.auth-buttons');
+    authButtons.innerHTML = `
+        <button class="btn btn-outline" id="loginBtn"><i class="fas fa-user"></i> Login</button>
+        <button class="btn btn-primary" id="signupBtn"><i class="fas fa-user-plus"></i> Sign Up</button>
+    `;
+    
+    // Reattach event listeners
+    document.getElementById('loginBtn').addEventListener('click', showLoginModal);
+    document.getElementById('signupBtn').addEventListener('click', showSignupModal);
+    
+    showNotification('Logged out successfully', 'success');
+}
+
+// Show notification
+function showNotification(message, type) {
+    // Remove any existing notifications
+    const existingNotifications = document.querySelectorAll('.notification');
+    existingNotifications.forEach(notification => notification.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+        // Simulate AI product analysis
+        function simulateProductAnalysis() {
+            // Sample product data for simulation
+            const products = [
+                {
+                    name: 'Organic Bananas',
+                    description: 'Fair-trade organic bananas from Ecuador. Grown using sustainable farming practices.',
+                    ecoScore: 82,
+                    carbon: '0.8 kg',
+                    water: '790 L',
+                    recyclability: '85%',
+                    impact: 'Low',
+                    recyclabilityInfo: 'This product\'s packaging is 85% recyclable. The cardboard box can be recycled, but the plastic window should be removed and disposed of separately.',
+                    alternatives: [
+                        { name: 'Local Seasonal Fruits', image: 'https://via.placeholder.com/150?text=Local+Fruit', desc: 'Lower transportation emissions' },
+                        { name: 'Reduced Packaging', image: 'https://via.placeholder.com/150?text=Better+Packaging', desc: 'Minimal plastic waste' }
+                    ]
+                },
+                {
+                    name: 'Free-Range Eggs',
+                    description: 'Free-range eggs from humanely raised chickens. Local farm with sustainable practices.',
+                    ecoScore: 78,
+                    carbon: '1.2 kg',
+                    water: '1350 L',
+                    recyclability: '90%',
+                    impact: 'Medium',
+                    recyclabilityInfo: 'The cardboard packaging is fully recyclable. The paper pulp carton can be placed in your recycling bin.',
+                    alternatives: [
+                        { name: 'Plant-Based Alternatives', image: 'https://via.placeholder.com/150?text=Vegan+Option', desc: 'Lower environmental impact' },
+                        { name: 'Local Farm Eggs', image: 'https://via.placeholder.com/150?text=Local+Eggs', desc: 'Reduced transportation' }
+                    ]
+                },
+                {
+                    name: 'Almond Milk',
+                    description: 'Organic almond milk in sustainable packaging. Fortified with vitamins and minerals.',
+                    ecoScore: 65,
+                    carbon: '0.9 kg',
+                    water: '920 L',
+                    recyclability: '70%',
+                    impact: 'Medium',
+                    recyclabilityInfo: 'The Tetra Pak container is recyclable in most areas. Check local guidelines for carton recycling.',
+                    alternatives: [
+                        { name: 'Oat Milk', image: 'https://via.placeholder.com/150?text=Oat+Milk', desc: 'Lower water usage' },
+                        { name: 'Local Dairy Milk', image: 'https://via.placeholder.com/150?text=Local+Milk', desc: 'Support local farmers' }
+                    ]
+                }
+            ];
+            
+            // Select a random product for simulation
+            const randomProduct = products[Math.floor(Math.random() * products.length)];
+            
+            // Update UI with product data
+            document.getElementById('scannerProductName').textContent = randomProduct.name;
+            document.getElementById('scannerProductDescription').textContent = randomProduct.description;
+            document.getElementById('ecoScoreValue').textContent = randomProduct.ecoScore;
+            document.getElementById('carbonValue').textContent = randomProduct.carbon;
+            document.getElementById('waterValue').textContent = randomProduct.water;
+            document.getElementById('recycleValue').textContent = randomProduct.recyclability;
+            document.getElementById('impactValue').textContent = randomProduct.impact;
+            document.getElementById('recyclabilityInfo').textContent = randomProduct.recyclabilityInfo;
+            
+            // Update score circle
+            const scoreCircle = document.getElementById('scoreCircle');
+            scoreCircle.textContent = randomProduct.ecoScore;
+            scoreCircle.style.background = `conic-gradient(var(--success) 0% ${randomProduct.ecoScore}%, var(--light) ${randomProduct.ecoScore}% 100%)`;
+            
+            // Update alternatives
+            const alternativesContainer = document.getElementById('alternativesContainer');
+            alternativesContainer.innerHTML = '';
+            
+            randomProduct.alternatives.forEach(alt => {
+                const altCard = document.createElement('div');
+                altCard.className = 'alternative-card';
+                altCard.innerHTML = `
+                    <img src="${alt.image}" alt="${alt.name}">
+                    <h5>${alt.name}</h5>
+                    <p>${alt.desc}</p>
+                `;
+                alternativesContainer.appendChild(altCard);
+            });
+            // Add to your server.js file
+
+// User Schema (add to your existing schemas)
+const userSchema = new mongoose.Schema({
+    name: String,
+    email: { type: String, unique: true },
+    password: String,
+    createdAt: { type: Date, default: Date.now }
+});
+
+const User = mongoose.model('User', userSchema);
+
+// Auth Routes (add to your existing routes)
+
+// Signup endpoint
+app.post('/api/signup', async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
+        
+        // Check if user already exists
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({
+                success: false,
+                error: 'User already exists with this email'
+            });
+        }
+        
+        // Create new user (in a real app, you'd hash the password)
+        const newUser = new User({ name, email, password });
+        await newUser.save();
+        
+        res.json({
+            success: true,
+            message: 'User created successfully',
+            user: {
+                id: newUser._id,
+                name: newUser.name,
+                email: newUser.email
+            }
+        });
+    } catch (error) {
+        console.error('Signup error:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Internal server error'
+        });
+    }
+});
+
+// Login endpoint
+app.post('/api/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        
+        // Find user
+        const user = await User.findOne({ email, password });
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                error: 'Invalid email or password'
+            });
+        }
+        
+        res.json({
+            success: true,
+            message: 'Login successful',
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            }
+        });
+    } catch (error) {
+        console.error('Login error:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Internal server error'
+        });
+    }
+});
+        }
+
+        // Voice assistant functionality
+        document.querySelector('.voice-assistant').addEventListener('click', function() {
+            alert('Voice assistant activated! Ask me about product sustainability or scan instructions.');
+        });
+        
+// Function to generate and download PDF reports
+function downloadPDF(reportType) {
+    // Create a simple PDF content
+    const docDefinition = {
+        content: [
+            { text: 'Personalized Eco-Report', style: 'header' },
+            { text: reportType === 'weekly' ? 'Weekly Sustainability Report' : 'Monthly Sustainability Report', style: 'subheader' },
+            { text: `Generated on: ${new Date().toLocaleDateString()}` },
+            { text: '\nImpact Summary:', style: 'section' },
+            {
+                table: {
+                    widths: ['*', '*', '*'],
+                    body: [
+                        ['CO2 Reduced', 'Plastic Items Avoided', 'Water Saved'],
+                        ['128 kg', '42', '18,500 L']
+                    ]
+                }
+            },
+            { text: '\nKeep up the great work on your sustainability journey!' }
+        ],
+        styles: {
+            header: {
+                fontSize: 18,
+                bold: true,
+                margin: [0, 0, 0, 10]
+            },
+            subheader: {
+                fontSize: 16,
+                bold: true,
+                margin: [0, 10, 0, 5]
+            },
+            section: {
+                fontSize: 14,
+                bold: true,
+                margin: [0, 10, 0, 5]
+            }
+        }
+    };
+
+    // Generate and download the PDF
+    pdfMake.createPdf(docDefinition).download(`${reportType}-eco-report.pdf`);
+}
+
+// Add event listeners when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Find all list items containing "Download PDF"
+    const listItems = document.querySelectorAll('li');
+    
+    listItems.forEach((item, index) => {
+        if (item.textContent.includes('Download PDF')) {
+            // Clear the item and add a button
+            item.innerHTML = '';
+            
+            const button = document.createElement('button');
+            button.textContent = 'Download PDF';
+            button.classList.add('download-btn');
+            
+            // First download button is for weekly, second for monthly
+            if (index === 2) { // Weekly report button (third li element)
+                button.onclick = function() { downloadPDF('weekly'); };
+            } else if (index === 3) { // Monthly report button (fourth li element)
+                button.onclick = function() { downloadPDF('monthly'); };
+            }
+            
+            item.appendChild(button);
+        }
+    });
+});
+ 
+// Function to download PDF from server
+function downloadPDF(reportType) {
+    // Show loading state
+    const button = event.target;
+    const originalText = button.textContent;
+    button.textContent = 'Generating...';
+    button.disabled = true;
+    
+    // Make request to server
+    fetch(`/download-report?type=${reportType}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            // Create download link
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `${reportType}-eco-report.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            
+            // Clean up
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            // Reset button
+            button.textContent = originalText;
+            button.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error downloading PDF:', error);
+            alert('Error generating PDF. Please try again.');
+            
+            // Reset button
+            button.textContent = originalText;
+            button.disabled = false;
+        });
+}
+
+// Add event listeners when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Find all list items containing "Download PDF"
+    const listItems = document.querySelectorAll('li');
+    
+    listItems.forEach((item, index) => {
+        if (item.textContent.includes('Download PDF')) {
+            // Clear the item and add a button
+            item.innerHTML = '';
+            
+            const button = document.createElement('button');
+            button.textContent = 'Download PDF';
+            button.classList.add('download-btn');
+            
+            // First download button is for weekly, second for monthly
+            if (index === 2) { // Weekly report button (third li element)
+                button.onclick = function() { downloadPDF('weekly'); };
+            } else if (index === 3) { // Monthly report button (fourth li element)
+                button.onclick = function() { downloadPDF('monthly'); };
+            }
+            
+            item.appendChild(button);
+        }
+    });
+});
+
+    </script>
+    <script>
+// Function to generate and download PDF reports
+function downloadPDF(reportType) {
+    // Create a simple PDF content (in a real app, this would be more complex)
+    const docDefinition = {
+        content: [
+            { text: 'Personalized Eco-Report', style: 'header' },
+            { text: reportType === 'weekly' ? 'Weekly Sustainability Report' : 'Monthly Sustainability Report', style: 'subheader' },
+            { text: `Generated on: ${new Date().toLocaleDateString()}` },
+            { text: '\nImpact Summary:', style: 'section' },
+            {
+                table: {
+                    widths: ['*', '*', '*'],
+                    body: [
+                        ['CO2 Reduced', 'Plastic Items Avoided', 'Water Saved'],
+                        ['128 kg', '42', '18,500 L']
+                    ]
+                }
+            },
+            { text: '\nKeep up the great work on your sustainability journey!' }
+        ],
+        styles: {
+            header: {
+                fontSize: 18,
+                bold: true,
+                margin: [0, 0, 0, 10]
+            },
+            subheader: {
+                fontSize: 16,
+                bold: true,
+                margin: [0, 10, 0, 5]
+            },
+            section: {
+                fontSize: 14,
+                bold: true,
+                margin: [0, 10, 0, 5]
+            }
+        }
+    };
+
+    // Generate PDF
+    const pdfDocGenerator = pdfMake.createPdf(docDefinition);
+    
+    // Download the PDF
+    if (reportType === 'weekly') {
+        pdfDocGenerator.download('Weekly-Eco-Report.pdf');
+    } else {
+        pdfDocGenerator.download('Monthly-Eco-Report.pdf');
+    }
+}
+
+// Add event listeners to the download buttons
+document.addEventListener('DOMContentLoaded', function() {
+    // Add download buttons if they don't have proper markup
+    const reportItems = document.querySelectorAll('li');
+    reportItems.forEach(item => {
+        if (item.textContent.includes('Download PDF')) {
+            // Create button element
+            const button = document.createElement('button');
+            button.textContent = 'Download PDF';
+            button.classList.add('download-btn');
+            
+            // Determine report type based on context
+            if (item.previousElementSibling && 
+                item.previousElementSibling.textContent.includes('Weekly Report')) {
+                button.onclick = () => downloadPDF('weekly');
+            } else {
+                button.onclick = () => downloadPDF('monthly');
+            }
+            
+            // Replace list item content with button
+            item.innerHTML = '';
+            item.appendChild(button);
+        }
+    });
+});
+</script>
+
+<!-- Add this to your head section to include pdfmake library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+</body>
+</html>
